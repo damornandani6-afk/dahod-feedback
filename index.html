@@ -139,6 +139,43 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
+<!-- Live Reviews Section -->
+<div style="max-width: 600px; margin: 30px auto; padding: 15px; font-family: sans-serif;">
+  <h3 style="text-align: center; color: #333;">Recent Parent & Student Reviews</h3>
+  <div id="live-reviews-list">Loading reviews...</div>
+</div>
+
+<script>
+  const reviewsApiUrl = 'https://script.google.com/macros/s/AKfycbwo9gy0f1-FbylHOvoU_iyWh2BKeHcby9ikjIRRmFfPQVlvhXRyuSChEISAgZLQXZd5qg/exec';
+
+  async function loadSheetReviews() {
+    try {
+      const res = await fetch(reviewsApiUrl);
+      const reviews = await res.json();
+      const box = document.getElementById('live-reviews-list');
+
+      if (!reviews.length) {
+        box.innerHTML = '<p style="text-align:center;">Abhi koi review available nahi hai.</p>';
+        return;
+      }
+
+      box.innerHTML = reviews.map(r => `
+        <div style="background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+            <strong>${r.Name || 'Parent'}</strong>
+            <span style="color: #f59e0b;">${r.Rating || ''}</span>
+          </div>
+          <p style="margin: 5px 0; color: #444;">${r.Feedback || ''}</p>
+          <small style="color: #888;">${r.Date ? new Date(r.Date).toLocaleDateString('en-IN') : ''}</small>
+        </div>
+      `).join('');
+    } catch (err) {
+      document.getElementById('live-reviews-list').innerHTML = '<p style="text-align:center; color:red;">Reviews load nahi ho sake.</p>';
+    }
+  }
+
+  loadSheetReviews();
+</script>
 <body>
 
 <div class="portal-card">
